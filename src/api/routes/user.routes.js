@@ -5,11 +5,18 @@ import {
   followUser,
   unfollowUser,
   getFollowedUsers,
+  searchUsers, // <-- Import new controller
+  getUserCreatedStyles, // <-- Import new controller
 } from "../controllers/user.controller.js";
 
 const router = Router();
 
-// Public route
+// --- NEW ROUTES START ---
+router.route("/").get(searchUsers); // GET /users?q=...
+router.route("/:username/styles").get(getUserCreatedStyles);
+// --- NEW ROUTES END ---
+
+// Public route (must be after the more specific routes above)
 router.route("/:username").get(getUserProfile);
 
 // Protected routes

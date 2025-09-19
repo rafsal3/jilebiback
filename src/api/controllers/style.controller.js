@@ -1,6 +1,7 @@
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import { ApiError } from "../../utils/apiError.js";
 import { ApiResponse } from "../../utils/apiResponse.js";
+import { Style } from "../models/style.model.js";
 
 // MOCK DATA and LOGIC
 const getStyles = asyncHandler(async (req, res) => {
@@ -124,6 +125,55 @@ const getSavedStyles = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, savedStyles, "Saved styles fetched"));
 });
 
+const likeStyle = asyncHandler(async (req, res) => {
+  const { styleId } = req.params;
+  const userId = req.user._id;
+
+  // Use $addToSet to add the user's ID to the likedBy array.
+  // This operator prevents duplicate entries automatically.
+  const style = await Style.findByIdAndUpdate(
+    styleId,
+    { $addToSet: { likedBy: userId } },
+    { new: true } // Return the updated document
+  );
+
+  if (!style) {
+    throw new ApiError(404, "Style not found");
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, { success: true, likes: style.likes }, "Style liked")
+    );
+});
+
+const unlikeStyle = asyncHandler(async (req, res) => {
+  const { styleId } = req.params;
+  const userId = req.user._id;
+
+  // Use $pull to remove the user's ID from the likedBy array.
+  const style = await Style.findByIdAndUpdate(
+    styleId,
+    { $pull: { likedBy: userId } },
+    { new: true } // Return the updated document
+  );
+
+  if (!style) {
+    throw new ApiError(404, "Style not found");
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        { success: true, likes: style.likes },
+        "Style unliked"
+      )
+    );
+});
+
 export {
   getStyles,
   createNewStyle,
@@ -131,4 +181,6 @@ export {
   saveStyle,
   unsaveStyle,
   getSavedStyles,
+  likeStyle,
+  unlikeStyle,
 };

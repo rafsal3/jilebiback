@@ -11,10 +11,15 @@ const styleSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-    likes: {
-      type: Number,
-      default: 0,
-    },
+    // --- MODIFICATION START ---
+    // Instead of a simple number, we store who liked the style
+    likedBy: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
+    // --- MODIFICATION END ---
     remixes: {
       type: Number,
       default: 0,
@@ -28,7 +33,18 @@ const styleSchema = new mongoose.Schema(
       type: String,
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    // --- NEW: Ensure virtuals are included in JSON output ---
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+  }
 );
+
+// --- NEW: Create a virtual 'likes' property ---
+// This automatically calculates the number of likes from the length of the likedBy array
+styleSchema.virtual("likes").get(function () {
+  return this.likedBy.length;
+});
 
 export const Style = mongoose.model("Style", styleSchema);
